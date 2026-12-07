@@ -82,7 +82,7 @@ h1 em,h2 em{font-style:italic;color:var(--everyday)}
 .stage .slot[data-pos="-1"]{--x:-80%}.stage .slot[data-pos="1"]{--x:80%}
 .stage .slot.on{z-index:2;--s:1.06;filter:none;opacity:1}
 .stage .slot:hover{opacity:1;filter:none}
-.plinth{position:absolute;left:12%;right:12%;top:calc(50% + 190px);height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,59,44,.2),transparent);z-index:0}
+.plinth{display:none;position:absolute;left:12%;right:12%;top:calc(50% + 190px);height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,59,44,.2),transparent);z-index:0}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* ============ SECTIONS (shared content, layouts differ per view) ============ */
