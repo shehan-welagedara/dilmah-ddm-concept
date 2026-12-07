@@ -83,9 +83,9 @@ def page(path, title, desc, body, current=None, tone=""):
 <meta property="og:image" content="{r}assets/img/posts/B1.jpg">
 <link rel="icon" href="{r}assets/img/dilmah-mark.svg" type="image/svg+xml">
 <link rel="preload" href="{r}assets/fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{r}assets/site.css">
+<link rel="stylesheet" href="{r}assets/site.css?v=3">
 <script>document.documentElement.classList.add('js')</script>
-<script src="{r}assets/site.js" defer></script>
+<script src="{r}assets/site.js?v=3" defer></script>
 </head>
 <body class="{tone}">
 <a class="skip" href="#main">Skip to content</a>
