@@ -54,7 +54,7 @@
     const cio = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return; cio.unobserve(e.target);
       const el = e.target, end = +el.dataset.count, dur = 1400, t0 = performance.now();
-      const tick = now => { const p = Math.min(1, (now - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))).toLocaleString() + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(tick); };
+      const tick = now => { const p = Math.min(1, (now - t0) / dur); const v = Math.round(end * (1 - Math.pow(1 - p, 3))); el.textContent = (end >= 10000 ? v.toLocaleString() : v) + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }), { threshold: .6 });
     d.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
