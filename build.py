@@ -3,32 +3,24 @@
 Desktop (>= 900px) and mobile (< 900px) each have their own header, navigation, home hero
 and footer markup. Inner pages share content but use separate layouts per view.
 
-Images: each photo slot first tries assets/img/gemini/<slot>.jpg (your Gemini images) and
-falls back to a free Unsplash photo. Tea packs are drawn in CSS, so they are always crisp.
+Images: Google Gemini photographs, branded with the concept packaging, in assets/img/photos
+(1600px and 800px versions).
 """
 import os
 
-U = "https://images.unsplash.com/"
-SLOTS = {
-    "hero":            U + "photo-1544015759-237f87d55ef3?auto=format&fit=crop&w=2000&q=70",
-    "lineup":          U + "photo-1596371570325-95602c930e6e?auto=format&fit=crop&w=1800&q=70",
-    "two-leaves-bud":  U + "photo-1567922045116-2a00fae2ed03?auto=format&fit=crop&w=1200&q=70",
-    "family-morning":  U + "photo-1627876680184-8321955799af?auto=format&fit=crop&w=1200&q=70",
-    "evening-reset":   U + "photo-1647330503232-77fc20c12375?auto=format&fit=crop&w=1200&q=70",
-    "healthy-routine": U + "photo-1627435601361-ec25f5b1d0e5?auto=format&fit=crop&w=1200&q=70",
-    "corporate-gifts": U + "photo-1593522427820-c35045888f11?auto=format&fit=crop&w=1400&q=70",
-    "blog-brewing":    U + "photo-1518881922778-bacb4debc3d7?auto=format&fit=crop&w=1200&q=70",
-    "blog-ginger":     U + "photo-1627876680184-8321955799af?auto=format&fit=crop&w=1200&q=70",
-    "blog-iced":       U + "photo-1627435601361-ec25f5b1d0e5?auto=format&fit=crop&w=1200&q=70",
-}
-CREDITS = ("Fallback photos from Unsplash by Jerry Kavan, Steffen Bertram, Maddi Bazzocco, Laårk Boshoff, "
-           "Jhunelle Francis Sardido, Customerbox, Sixteen Miles Out and Aniketh Kanukurthi.")
+SLOTS = ["hero", "lineup", "two-leaves-bud", "family-morning", "evening-reset", "healthy-routine", "corporate-gifts",
+         "blog-brewing", "blog-ginger", "blog-iced", "pack-everyday", "pack-exceptional", "pack-green"]
+CREDITS = "Photography generated with Google Gemini and branded for this concept."
 
-def img(r, slot, alt, cls="", eager=False):
-    fb = SLOTS[slot]
+def img(r, slot, alt, cls="", eager=False, sizes="(max-width: 900px) 100vw, 50vw"):
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
-    return (f'<img class="{cls}" src="{r}assets/img/gemini/{slot}.jpg" alt="{alt}" {load} decoding="async" '
-            f'onerror="this.onerror=null;this.src=\'{fb}\'">')
+    p = f"{r}assets/img/photos/{slot}"
+    return (f'<img class="{cls}" src="{p}.jpg" srcset="{p}-800.jpg 800w, {p}.jpg 1600w" sizes="{sizes}" '
+            f'alt="{alt}" {load} decoding="async">')
+
+def shot(r, key, cls="", eager=False):
+    t = TEAS[key]
+    return img(r, f"pack-{key}", f"Dilmah {t['name']} pack", cls, eager)
 
 TEAS = {
  "everyday": dict(name="Everyday", sub="Premium Ceylon Tea", count="100 tea bags", moment="Morning, with family",
@@ -80,12 +72,12 @@ def page(path, title, desc, body, current=None, tone=""):
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FAF6EE">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
-<meta property="og:image" content="{r}assets/img/posts/B1.jpg">
+<meta property="og:image" content="{r}assets/img/og.jpg">
 <link rel="icon" href="{r}assets/img/dilmah-mark.svg" type="image/svg+xml">
 <link rel="preload" href="{r}assets/fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{r}assets/site.css?v=4">
+<link rel="stylesheet" href="{r}assets/site.css?v=5">
 <script>document.documentElement.classList.add('js')</script>
-<script src="{r}assets/site.js?v=4" defer></script>
+<script src="{r}assets/site.js?v=5" defer></script>
 </head>
 <body class="{tone}">
 <a class="skip" href="#main">Skip to content</a>
@@ -144,12 +136,12 @@ d_panels = "".join(f"""<div class="dp" data-panel="{k}"{'' if i==0 else ' hidden
 <ul class="facts">{''.join(f'<li>{f}</li>' for f in t["facts"])}</ul>
 <p class="cta"><a class="btn t-{k}" href="{t["href"]}">Explore {t["name"]} <span aria-hidden="true">→</span></a><a class="btn ghost" href="where-to-buy.html">Where to buy</a></p></div>"""
  for i, (k, t) in enumerate(TEAS.items()))
-d_stage = "".join(f'<a class="slot{" on" if i == 0 else ""}" data-pos="{[0, 1, -1][i]}" href="{TEAS[k]["href"]}" data-pick="{k}" aria-label="{TEAS[k]["name"]}">{pack(r, k)}</a>' for i, k in enumerate(keys))
+d_stage = "".join(f'<a class="slot{" on" if i == 0 else ""}" data-pos="{[0, 1, -1][i]}" href="{TEAS[k]["href"]}" data-pick="{k}" aria-label="{TEAS[k]["name"]}">{shot(r, k, "", i == 0)}<span class="cap">{TEAS[k]["name"]}</span></a>' for i, k in enumerate(keys))
 
 m_tabs = "".join(f'<button aria-pressed="{str(i==0).lower()}" data-go="{k}">{TEAS[k]["short"]}</button>' for i, k in enumerate(keys))
 m_cards = "".join(f"""<article class="mc t-{k}" id="m-{k}" data-card="{k}">
 <p class="mc-moment">{t["moment"]}</p>
-<div class="mc-pack">{pack(r, k)}</div>
+<div class="mc-pack">{shot(r, k, "", i == 0)}</div>
 <h2>{t["head"]}</h2><p>{t["line"]}</p>
 <a class="btn block" href="{t["href"]}">Explore {t["name"]} →</a></article>""" for i, (k, t) in enumerate(TEAS.items()))
 
@@ -206,17 +198,17 @@ page("teas.html", "Our Teas – Everyday, Exceptional & Green Tea | Dilmah",
  "All Dilmah teas in one place: the Everyday Family Pack, the Exceptional Relax & Gift collection and natural Ceylon green tea.",
 f"""<section class="sec top"><div class="wrap">
 <p class="label">Our teas</p><h1 class="pt">Three teas. Pick your moment.</h1>
-<div class="teagrid">{''.join(f'''<a class="tc t-{k}" href="{t["href"]}"><div class="tc-pack">{pack(r, k)}</div>
+<div class="teagrid">{''.join(f'''<a class="tc t-{k}" href="{t["href"]}"><div class="tc-pack">{shot(r, k)}</div>
 <div class="tc-body"><span class="label">{t["moment"]}</span><h2>{t["name"]}</h2><p>{t["line"]}</p><span class="link">Explore →</span></div></a>''' for k, t in TEAS.items())}</div>
 </div></section>""", "Teas")
 
 # ================================================================ PRODUCT PAGES
 def product(path, key, title, desc, extra):
     r = "../"; t = TEAS[key]
-    others = "".join(f'<a class="oc t-{k}" href="../{o["href"]}">{pack(r, k, "sm")}<span><b>{o["name"]}</b><small>{o["moment"]}</small></span></a>' for k, o in TEAS.items() if k != key)
+    others = "".join(f'<a class="oc t-{k}" href="../{o["href"]}">{shot(r, k, "thumb")}<span><b>{o["name"]}</b><small>{o["moment"]}</small></span></a>' for k, o in TEAS.items() if k != key)
     page(path, title, desc, f"""
 <section class="prod t-{key}"><div class="wrap prod-in">
-<div class="prod-stage">{pack(r, key, "lg")}</div>
+<div class="prod-stage">{shot(r, key, "", True)}</div>
 <div class="prod-info">
 <p class="crumbs"><a href="../index.html">Home</a> / <a href="../teas.html">Teas</a></p>
 <p class="label">{t["moment"]}</p><h1>{t["head"]}</h1><p class="lead">{t["line"]}</p>
@@ -351,10 +343,6 @@ page("contact.html", "Contact | Dilmah Rebrand Concept", "Contact page for the D
 <label>Message<textarea rows="4"></textarea></label><button class="btn" type="submit">Send (demo)</button></form></div></section>""", None)
 
 open(".nojekyll", "w").close()
-os.makedirs("assets/img/gemini", exist_ok=True)
-open("assets/img/gemini/README.md", "w").write(
-"# Gemini images\n\nUpload Gemini images here as .jpg with these exact names; the site uses them automatically. "
-"Until a file exists, the page shows a free fallback photo.\n\n" + "\n".join(f"- `{k}.jpg`" for k in SLOTS) + "\n")
 open("README.md", "w").write("# Dilmah – rebrand concept website\n\nAcademic concept site for the SLIM DDM I 2026 Part II assignment. "
 "Unofficial; not affiliated with or endorsed by Dilmah Ceylon Tea Company PLC. Nothing is sold here.\n\n"
 "Separate desktop (>= 900px) and mobile (< 900px) designs. Regenerate with `python build.py`.\n\n" + CREDITS + "\n")

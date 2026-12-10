@@ -4,4 +4,4 @@ Academic concept site for the SLIM DDM I 2026 Part II assignment. Unofficial; no
 
 Separate desktop (>= 900px) and mobile (< 900px) designs. Regenerate with `python build.py`.
 
-Fallback photos from Unsplash by Jerry Kavan, Steffen Bertram, Maddi Bazzocco, Laårk Boshoff, Jhunelle Francis Sardido, Customerbox, Sixteen Miles Out and Aniketh Kanukurthi.
+Photography generated with Google Gemini and branded for this concept.

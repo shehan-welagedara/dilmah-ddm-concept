@@ -8,12 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
       p.dataset.active = k;
       $$('[role=tab]', p).forEach(b => b.setAttribute('aria-selected', b.dataset.pick === k));
       $$('[data-panel]', p).forEach(d => d.hidden = d.dataset.panel !== k);
-      const slots = $$('.slot', p), ai = slots.findIndex(s => s.dataset.pick === k);
-      slots.forEach((s, i) => { const pos = ((i - ai + slots.length + 1) % slots.length) - 1; s.dataset.pos = pos; s.classList.toggle('on', pos === 0); });
+      $$('.slot', p).forEach(s => { const on = s.dataset.pick === k; s.classList.toggle('on', on); s.tabIndex = on ? 0 : -1; s.setAttribute('aria-hidden', !on); });
     };
     $$('[role=tab]', p).forEach(b => b.addEventListener('click', () => set(b.dataset.pick)));
-    // clicking a side pack brings it forward; clicking the front pack opens its page
-    $$('.slot', p).forEach(s => s.addEventListener('click', e => { if (!s.classList.contains('on')) { e.preventDefault(); set(s.dataset.pick); } }));
     // arrow keys move between tabs
     p.querySelector('[role=tablist]').addEventListener('keydown', e => {
       const tabs = $$('[role=tab]', p), i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
