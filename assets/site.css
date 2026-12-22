@@ -26,16 +26,18 @@ p{margin:0 0 1em}
 /* header */
 header.top{position:sticky;top:0;z-index:50;background:rgba(247,242,232,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:28px;height:74px}
-.mark{display:flex;flex-direction:column;text-decoration:none;line-height:1.1}
+.mark{white-space:nowrap;display:flex;flex-direction:column;text-decoration:none;line-height:1.1}
 .mark b{font-family:'Playfair Display',serif;font-size:1.55rem;color:var(--deep);letter-spacing:.01em}
 .mark span{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
 nav.main{display:flex;gap:22px;margin-left:auto}
-nav.main a{color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem;padding:6px 0;border-bottom:2px solid transparent}
+nav.main a{white-space:nowrap;color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem;padding:6px 0;border-bottom:2px solid transparent}
 nav.main a:hover,nav.main a[aria-current]{border-color:var(--gold);color:var(--deep)}
 .lang{display:flex;border:1.5px solid var(--deep);border-radius:999px;overflow:hidden}
 .lang button{background:none;border:0;padding:.35em .8em;font:600 .85rem Inter,'Noto Sans Sinhala',sans-serif;color:var(--deep);cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--deep);color:#fff}
-.bar .btn{padding:.6em 1.1em;font-size:.9rem}
+.bar .btn{padding:.6em 1.1em;font-size:.9rem;white-space:nowrap}
+@media (max-width:1180px){nav.main{gap:16px}nav.main a{font-size:.88rem}.bar{gap:18px}}
+@media (max-width:1080px){.bar .btn{display:none}}
 
 /* hero */
 .hero{position:relative;min-height:640px;display:flex;align-items:flex-end;color:#fff;overflow:hidden}
