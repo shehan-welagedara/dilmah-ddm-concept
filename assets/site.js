@@ -1,78 +1,54 @@
-// Dilmah rebrand concept v3 – small, purposeful interactions. Nothing is tracked or stored.
-document.addEventListener('DOMContentLoaded', () => {
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+(function(){
+  // Language switch: elements with data-si swap text; choice remembered per browser
+  var store={get:function(){try{return localStorage.getItem('tm-lang')}catch(e){return null}},set:function(v){try{localStorage.setItem('tm-lang',v)}catch(e){}}};
+  var nodes=[].slice.call(document.querySelectorAll('[data-si]'));
+  nodes.forEach(function(n){n.setAttribute('data-en',n.innerHTML)});
+  function setLang(l){
+    nodes.forEach(function(n){n.innerHTML=l==='si'?n.getAttribute('data-si'):n.getAttribute('data-en')});
+    document.documentElement.lang=l==='si'?'si':'en';
+    document.body.classList.toggle('si',l==='si');
+    document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===l)});
+    store.set(l);
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.l)})});
+  setLang(store.get()==='si'?'si':'en');
 
-  // Desktop hero: moment picker drives the pack stage and the copy panel
-  $$('[data-picker]').forEach(p => {
-    const set = k => {
-      p.dataset.active = k;
-      $$('[role=tab]', p).forEach(b => b.setAttribute('aria-selected', b.dataset.pick === k));
-      $$('[data-panel]', p).forEach(d => d.hidden = d.dataset.panel !== k);
-      $$('.slot', p).forEach(s => { const on = s.dataset.pick === k; s.classList.toggle('on', on); s.tabIndex = on ? 0 : -1; s.setAttribute('aria-hidden', !on); });
-    };
-    $$('[role=tab]', p).forEach(b => b.addEventListener('click', () => set(b.dataset.pick)));
-    // arrow keys move between tabs
-    p.querySelector('[role=tablist]').addEventListener('keydown', e => {
-      const tabs = $$('[role=tab]', p), i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-        n.focus(); set(n.dataset.pick);
-      }
+  // Moment finder
+  var res=document.getElementById('finder-result');
+  var map={
+    morning:{card:'c1',en:'Your match: <a href="teas.html#everyday">Premium Ceylon Leaf Tea 400g</a>. About 200 family cups for Rs 1,480.',si:'ඔබට ගැළපෙන්නේ: <a href="teas.html#everyday">ප්‍රීමියම් සිලෝන් කොළ තේ 400g</a>. රු. 1,480කට පවුලට කෝප්ප 200ක් පමණ.'},
+    evening:{card:'c2',en:'Your match: <a href="teas.html#evening">Sunset in Paradise</a>. A light green tea with mango and ginger to end the day.',si:'ඔබට ගැළපෙන්නේ: <a href="teas.html#evening">සන්සෙට් ඉන් පැරඩයිස්</a>. දවස අවසන් කරන්න අඹ හා ඉඟුරු සහිත හරිත තේ.'},
+    wellness:{card:'c3',en:'Your match: <a href="teas.html#wellness">Ceylon Cinnamon with Ginger and Cardamom</a>. True cinnamon, no caffeine.',si:'ඔබට ගැළපෙන්නේ: <a href="teas.html#wellness">කුරුඳු, ඉඟුරු හා එනසාල් පානය</a>. සැබෑ කුරුඳු, කැෆේන් නැත.'}
+  };
+  document.querySelectorAll('.finder .chip').forEach(function(c){
+    c.addEventListener('click',function(){
+      document.querySelectorAll('.finder .chip').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      c.setAttribute('aria-pressed','true');
+      var m=map[c.dataset.m]; var si=document.body.classList.contains('si');
+      if(res){res.innerHTML=si?m.si:m.en}
+      document.querySelectorAll('.card').forEach(function(k){k.classList.remove('hl')});
+      var card=document.getElementById(m.card); if(card){card.classList.add('hl')}
     });
-    set(p.dataset.active);
   });
 
-  // Mobile hero: tabs scroll the card track; swiping updates the tabs
-  $$('[data-carousel]').forEach(c => {
-    const track = c.querySelector('.mtrack'), tabs = $$('[data-go]', c), cards = $$('[data-card]', c);
-    const mark = k => tabs.forEach(t => t.setAttribute('aria-pressed', t.dataset.go === k));
-    tabs.forEach(t => t.addEventListener('click', () => {
-      const card = c.querySelector(`[data-card="${t.dataset.go}"]`);
-      track.scrollTo({ left: card.offsetLeft - 20, behavior: 'smooth' }); mark(t.dataset.go);
-    }));
-    let raf;
-    track.addEventListener('scroll', () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        let best = cards[0], d = Infinity;
-        cards.forEach(cd => { const x = Math.abs(cd.offsetLeft - 20 - track.scrollLeft); if (x < d) { d = x; best = cd; } });
-        mark(best.dataset.card);
-      });
-    }, { passive: true });
-  });
+  // Cost-per-cup calculator
+  var cups=document.getElementById('cups'), people=document.getElementById('people');
+  function fmt(n){return 'Rs '+Math.round(n).toLocaleString('en-LK')}
+  function calc(){
+    if(!cups)return;
+    var perMonth=+cups.value*+people.value*30;
+    document.getElementById('cups-v').textContent=cups.value;
+    document.getElementById('people-v').textContent=people.value;
+    document.getElementById('o1').textContent=fmt(perMonth*1480/200);
+    document.getElementById('o2').textContent=fmt(perMonth*1200/40);
+    document.getElementById('o3').textContent=fmt(perMonth*2000/20);
+    document.getElementById('cpm').textContent=perMonth.toLocaleString('en-LK');
+  }
+  if(cups){cups.addEventListener('input',calc);people.addEventListener('input',calc);calc()}
 
-  // Flavour chips: show the note for the chosen flavour
-  $$('[data-flavours]').forEach(g => {
-    const out = g.nextElementSibling;
-    $$('button', g).forEach(b => b.addEventListener('click', () => {
-      $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b));
-      if (out) out.textContent = b.dataset.note;
-    }));
-  });
-
-  // Brew timer (brewing guide)
-  $$('[data-brew]').forEach(w => {
-    const fg = w.querySelector('.fg'), time = w.querySelector('[data-time]'), temp = w.querySelector('[data-temp]'), go = w.querySelector('[data-start]');
-    const C = 754; let secs = 240, left = 240, timer = null;
-    const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    const draw = () => { time.textContent = left === 0 ? 'Ready' : fmt(left); fg.style.strokeDashoffset = C * (1 - left / secs); };
-    const stop = () => { clearInterval(timer); timer = null; go.textContent = 'Start timer'; };
-    $$('[data-secs]', w).forEach(b => b.addEventListener('click', () => {
-      $$('[data-secs]', w).forEach(x => x.setAttribute('aria-pressed', x === b));
-      stop(); secs = left = +b.dataset.secs; temp.textContent = b.dataset.temp; draw();
-    }));
-    go.addEventListener('click', () => {
-      if (timer) { stop(); return; }
-      if (left === 0) left = secs;
-      go.textContent = 'Pause';
-      timer = setInterval(() => { left = Math.max(0, left - 1); draw(); if (!left) stop(); }, 1000);
-    });
-    draw();
-  });
-
-  // Demo form
-  $$('[data-demo]').forEach(f => f.addEventListener('submit', e => {
-    e.preventDefault();
-    f.querySelector('.note').textContent = 'Thanks! This is a demo, so nothing was sent or stored.';
-  }));
-});
+  // Reveal on scroll
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  } else {document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')})}
+})();
